@@ -30,9 +30,6 @@ for (const product of data.products) {
   if (!asset.name.startsWith(product.name + '-' + (product.releaseTagPrefix ? '' : 'v') + version + '-')) {
     throw new Error(product.name + ' 安装包版本与标签不匹配');
   }
-  if (product.id === 'magicfile') {
-    product.supportNote = version === '0.13.50' ? 'macOS 13.5 及以上。应用未签名，请核对来源和校验值。' : '支持 macOS 13.5 及以上。';
-  }
   const updatedAt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date(asset.updated_at || release.published_at));
   Object.assign(product, { version, updatedAt, format: asset.name.endsWith('.pkg') ? 'PKG' : asset.name.endsWith('.dmg') ? 'DMG' : 'ZIP', sizeBytes: asset.size, downloadUrl: asset.browser_download_url, checksumUrl: checksum.browser_download_url });
   if (product.releaseTagPrefix) product.guideUrl = release.html_url;

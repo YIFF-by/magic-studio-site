@@ -27,7 +27,8 @@ assert(!html.includes('获取 MagicBoard') && !html.includes('获取 MagicFile')
 const shotCopy = shot + html.match(/<article class="download-row shot-download"[\s\S]*?<\/article>/)[0] + html.match(/<dialog class="wechat-dialog"[\s\S]*?<\/dialog>/)[0];
 assert(html.includes('assets/magicshot-wechat-official-0fcbe3d6b4.jpg') && !/内测|体验版|待上线|10 月 9 日/.test(shotCopy), 'MagicShot must use the official code without trial or expiry copy');
 const script = await readFile(new URL('site.js', root), 'utf8');
-assert(script.includes(' 更新</small>') && !script.includes(' 发布</small>'), 'Download dates must be labeled as updates');
+assert(script.includes('<small>v${escapeHTML(product.version)}</small>'), 'Only show the version below each product name');
+assert(!data.products.some(product => /未签名|核对来源和校验值/.test(product.supportNote)));
 assert(!script.includes('download-links'), 'No auxiliary download links');
 assert(!JSON.stringify(data).includes('公证'), 'Download metadata only states supported environments');
 console.log('Static assets, navigation, release manifest and MagicShot status verified.');
