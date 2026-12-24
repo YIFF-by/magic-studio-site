@@ -7,8 +7,14 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML IDs');
 for (const match of html.matchAll(/href="#([^"]+)"/g)) assert(ids.includes(match[1]), `Missing anchor ${match[1]}`);
 for (const match of html.matchAll(/(?:src|href)="((?:assets\/|style\.css|site\.js)[^"]*)"/g)) await access(new URL(match[1], root));
-assert.deepEqual(data.products.map(product => product.id), ['magicboard', 'magicfile', 'magicresolve']);
+const expected = ['magicboard', 'magicfile', 'magicresolve'];
+if (process.argv.includes('--require-cast') || data.products.length > 3) expected.push('magiccast');
+assert.deepEqual(data.products.map(product => product.id), expected);
 for (const product of data.products) {
+  assert(ids.includes(product.id), 'Missing product section');
+  await access(new URL('assets/' + product.id + (product.id === 'magicresolve' ? '-logo-v2.png' : '-logo.png'), root));
+  const tag = (product.releaseTagPrefix || 'v') + product.version;
+  assert(product.downloadUrl.startsWith('https://github.com/' + product.repository + '/releases/download/' + tag + '/' + product.name + '-'));
   assert(product.sizeBytes > 0 && /^\d+\.\d+\.\d+$/.test(product.version));
   assert(/^\d{4}-\d{2}-\d{2}$/.test(product.updatedAt), 'Missing package update date');
   assert(!Object.hasOwn(product, 'publishedAt'), 'Use package update dates');
